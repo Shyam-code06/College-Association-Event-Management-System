@@ -69,7 +69,7 @@ describe('Axios Client Error Interceptor', () => {
       expect.fail('Should have thrown validation error');
     } catch (err) {
       expect(err.status).toBe(400);
-      expect(err.message).toBe('Invalid parameters');
+      expect(err.message).toBe('Validation failed: Email already exists');
       expect(err.errors).toHaveLength(1);
       expect(err.errors[0]).toEqual({
         field: 'email',
