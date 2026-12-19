@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: skyline-server
+  namespace: skyline
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: skyline-server
+  template:
+    metadata:
+      labels:
+        app: skyline-server
+    spec:
+      containers:
+        - name: server
+          image: ghcr.io/shyam-code06/college-association-event-management-system/skyline-server:latest
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: skyline-config
+            - secretRef:
+                name: skyline-secret
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "300Mi"
+              cpu: "400m"
+          volumeMounts:
+            - name: uploads-data
+              mountPath: /app/uploads
+      volumes:
+        - name: uploads-data
+          persistentVolumeClaim:
+            claimName: uploads-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: server-service
+  namespace: skyline
+spec:
+  selector:
+    app: skyline-server
+  ports:
+    - port: 5000
+      targetPort: 5000

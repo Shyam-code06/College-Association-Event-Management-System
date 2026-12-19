@@ -1,0 +1,120 @@
+name: CI/CD - Build & Deploy to K3s
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Lint and test client
+        working-directory: ./client
+        run: |
+          npm ci
+          npm run lint
+          npm test
+
+      - name: Verify server dependencies
+        working-directory: ./server
+        run: npm ci
+
+  build-and-push:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to GitHub Container Registry (Free)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push server image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./server
+          push: true
+          tags: |
+            ghcr.io/shyam-code06/college-association-event-management-system/skyline-server:${{ github.sha }}
+            ghcr.io/shyam-code06/college-association-event-management-system/skyline-server:latest
+
+      - name: Build and push client image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./client
+          push: true
+          build-args: |
+            VITE_API_URL=/api/v1
+          tags: |
+            ghcr.io/shyam-code06/college-association-event-management-system/skyline-client:${{ github.sha }}
+            ghcr.io/shyam-code06/college-association-event-management-system/skyline-client:latest
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Copy k8s manifests to Azure VM
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.AZURE_VM_HOST }}
+          username: ${{ secrets.AZURE_VM_USER }}
+          key: ${{ secrets.AZURE_VM_SSH_KEY }}
+          source: "k8s/*.yaml"
+          target: "/home/${{ secrets.AZURE_VM_USER }}/skyline-deploy"
+
+      - name: Apply K8s manifests & roll out new images
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.AZURE_VM_HOST }}
+          username: ${{ secrets.AZURE_VM_USER }}
+          key: ${{ secrets.AZURE_VM_SSH_KEY }}
+          script: |
+            set -e
+            DEPLOY_DIR="/home/${{ secrets.AZURE_VM_USER }}/skyline-deploy"
+            if [ -d "$DEPLOY_DIR/k8s" ]; then
+              K8S_DIR="$DEPLOY_DIR/k8s"
+            else
+              K8S_DIR="$DEPLOY_DIR"
+            fi
+
+            # Verify Option 1 Secret already exists on the VM
+            if ! sudo kubectl get secret skyline-secret -n skyline >/dev/null 2>&1; then
+              echo "ERROR: skyline-secret not found in namespace 'skyline'. Create it on the VM first!"
+              exit 1
+            fi
+
+            # Apply all K8s manifests
+            sudo kubectl apply -f "$K8S_DIR/"
+
+            # Update images to this commit SHA
+            sudo kubectl set image deployment/skyline-server \
+              server=ghcr.io/shyam-code06/college-association-event-management-system/skyline-server:${{ github.sha }} -n skyline
+            sudo kubectl set image deployment/skyline-client \
+              client=ghcr.io/shyam-code06/college-association-event-management-system/skyline-client:${{ github.sha }} -n skyline
+
+            # Wait for rollout completion
+            sudo kubectl rollout status deployment/mysql -n skyline --timeout=180s
+            sudo kubectl rollout status deployment/skyline-server -n skyline --timeout=180s
+            sudo kubectl rollout status deployment/skyline-client -n skyline --timeout=120s
