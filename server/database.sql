@@ -288,6 +288,8 @@ CREATE TABLE fundraisers (
   college_id INT NOT NULL,
   title VARCHAR(150) NOT NULL,
   description TEXT NULL,
+  organization VARCHAR(150) NULL DEFAULT 'Odoo Student Association',
+  event_id INT NULL,
   goal_amount DECIMAL(10,2) NOT NULL,
   current_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   start_date DATE NOT NULL,
@@ -297,11 +299,13 @@ CREATE TABLE fundraisers (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (college_id) REFERENCES colleges(id) ON DELETE RESTRICT,
+  FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE SET NULL,
   FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT,
   CONSTRAINT chk_fundraiser_goal CHECK (goal_amount > 0),
   CONSTRAINT chk_fundraiser_current CHECK (current_amount >= 0),
   INDEX idx_fundraisers_college (college_id),
   INDEX idx_fundraisers_college_status (college_id, status),
+  INDEX idx_fundraisers_event (event_id),
   INDEX idx_fundraisers_created_by (created_by)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -315,6 +319,8 @@ CREATE TABLE fundraiser_tasks (
   assignee_id INT NOT NULL,
   status ENUM('pending', 'in_progress', 'completed') NOT NULL DEFAULT 'pending',
   due_date DATE NULL,
+  invitation_deadline DATE NULL,
+  invitation_status ENUM('pending', 'accepted', 'declined', 'expired') NOT NULL DEFAULT 'pending',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (college_id) REFERENCES colleges(id) ON DELETE RESTRICT,

@@ -241,9 +241,12 @@ export const Membership = () => {
   const handleCompletePendingPayment = async (membershipId) => {
     setIsProcessingPayment(true);
     try {
-      const pendingRes = await paymentsApi.getPending();
+      const pendingRes = await paymentsApi.getMyPayments({ limit: 50 });
       const found = (pendingRes.data || []).find(
-        (p) => p.payable_type === 'membership' && p.payable_id === membershipId
+        (p) =>
+          p.status === 'pending' &&
+          p.payable_type === 'membership' &&
+          p.payable_id === membershipId
       );
 
       if (found) {

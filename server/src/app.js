@@ -10,6 +10,9 @@ const env = require('./config/env');
 
 const app = express();
 
+// Trust the Traefik reverse proxy in Kubernetes for accurate client IP rate limiting
+app.set('trust proxy', 1);
+
 // CORS configuration
 app.use(cors());
 
