@@ -108,7 +108,7 @@ export const Login = () => {
               <div className="h-12 w-12 rounded-xl bg-primary flex items-center justify-center text-surface shadow-xs transition-transform group-hover:scale-105">
                 <Sparkles className="h-6 w-6" />
               </div>
-              <span className="text-xl font-bold tracking-tight text-ink">Odoo</span>
+              <span className="text-xl font-bold tracking-tight text-ink">CampusFlow</span>
             </Link>
             <h2 className="text-2xl font-extrabold tracking-tight text-ink mt-1">
               Sign in to your account
@@ -128,7 +128,7 @@ export const Login = () => {
             >
               <Input
                 type="email"
-                placeholder="name@odoo.com"
+                placeholder="name@campusflowsolution.me"
                 className="h-11 px-3.5 text-sm rounded-lg border-line focus:ring-2 focus:ring-primary/20"
                 {...register('email')}
                 disabled={isLoading}

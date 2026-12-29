@@ -14,14 +14,14 @@ export const Footer = () => {
                 <Sparkles className="h-5 w-5" />
               </div>
               <span className="text-lg font-bold tracking-tight text-surface">
-                Odoo Student Organization
+                CampusFlow
               </span>
             </div>
             <p className="text-sm text-canvas-2/70 max-w-sm leading-relaxed mb-4">
               The modern, all-in-one operating platform for collegiate clubs, student councils, and campus communities.
             </p>
             <div className="text-xs text-canvas-2/50">
-              Transactions processed in INR (₹). Built with Odoo-inspired simplicity.
+              Transactions processed in INR (₹). Built for modern campus associations.
             </div>
           </div>
 
@@ -74,9 +74,20 @@ export const Footer = () => {
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-canvas-2/50">
-          <p>© {new Date().getFullYear()} Odoo Student Organization. All rights reserved.</p>
-          <div className="flex items-center gap-6">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-canvas-2/60">
+          <p>© {new Date().getFullYear()} CampusFlow. All rights reserved.</p>
+
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-pill bg-surface/5 border border-surface/10 text-canvas-2/85 shadow-xs">
+            <span className="h-1.5 w-1.5 rounded-pill bg-primary" />
+            <span>
+              Made by{' '}
+              <span className="font-semibold text-surface tracking-tight">
+                Shyam Kachhadiya
+              </span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-6 text-canvas-2/50">
             <span>Privacy Policy</span>
             <span>Terms of Service</span>
             <span>Security</span>

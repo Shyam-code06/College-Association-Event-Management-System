@@ -98,7 +98,7 @@ export const Home = () => {
               <Highlight color="teal">one unified hub</Highlight>
             </h2>
             <p className="text-sm text-muted mt-3">
-              Inspired by Odoo&apos;s clean enterprise modularity — every campus task is an app.
+              Modular enterprise design — every campus task is an app.
             </p>
           </div>
 
@@ -119,7 +119,7 @@ export const Home = () => {
               </div>
               <h3 className="text-base font-bold text-ink mb-2">Tiered Memberships</h3>
               <p className="text-xs text-muted leading-relaxed">
-                Multi-club passes for Odoo Association, CSI, IEEE, and ACM with automatic member-exclusive discounts.
+                Multi-club passes for CampusFlow Association, CSI, IEEE, and ACM with automatic member-exclusive discounts.
               </p>
             </Card>
 
@@ -197,7 +197,7 @@ export const Home = () => {
             <div>
               <h2 className="text-2xl sm:text-3xl font-bold">Ready to modernize your association?</h2>
               <p className="text-sm text-primary-soft/90 mt-2 max-w-lg">
-                Join collegiate clubs already running seamless workshops, fests, and ticketing on Odoo Student Organization.
+                Join collegiate clubs already running seamless workshops, fests, and ticketing on CampusFlow.
               </p>
             </div>
             <Button
